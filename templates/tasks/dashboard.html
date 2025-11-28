@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="task-header">
+    <h1>Task Dashboard</h1>
+    <div class="stats">
+        <span>Total Tasks: {{ tasks.count }}</span>
+    </div>
+</div>
+
+<div class="task-list">
+    {% for task in tasks %}
+    <div class="card task-item priority-{{ task.priority }} fade-in"
+        style="animation-delay: {{ forloop.counter0|add:1|get_digit:1 }}00ms">
+        <div class="task-info">
+            <h3>{{ task.title }}</h3>
+            <p>{{ task.description|truncatechars:100 }}</p>
+            <div class="task-meta">
+                <span>Due: {{ task.due_date|date:"M d, Y"|default:"No Date" }}</span>
+                <span>Priority: {{ task.get_priority_display }}</span>
+                <span>Status: {{ task.get_status_display }}</span>
+            </div>
+        </div>
+        <div class="task-actions">
+            <div class="score-badge" title="Smart Score">
+                {{ task.score|floatformat:1 }}
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                <a href="{% url 'task-update' task.pk %}" class="btn btn-primary"
+                    style="padding: 0.5rem 1rem; font-size: 0.8rem;">Edit</a>
+                <a href="{% url 'task-delete' task.pk %}" class="btn btn-danger"
+                    style="padding: 0.5rem 1rem; font-size: 0.8rem;">Delete</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <h3>No tasks yet!</h3>
+        <p>Create your first task to see the Smart Analyzer in action.</p>
+        <a href="{% url 'task-create' %}" class="btn btn-primary" style="margin-top: 1rem;">Create Task</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
